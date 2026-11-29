@@ -125,6 +125,10 @@ export default function AdminPage() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user?.email === ADMIN_EMAIL) setAuthed(true)
     })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(session?.user?.email === ADMIN_EMAIL)
+    })
+    return () => subscription.unsubscribe()
   }, [])
 
   useEffect(() => { if (authed) { fetchBooks(); fetchSubscribers(); fetchArticles(); fetchLanding(); fetchFaqs() } }, [authed])
