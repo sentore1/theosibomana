@@ -32,7 +32,7 @@ export default function AdminPage() {
   const [editId, setEditId] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
   const [loading, setLoading] = useState(false)
-  const [tab, setTab] = useState<'books' | 'subscribers' | 'articles'>('books')
+  const [tab, setTab] = useState<'books' | 'subscribers' | 'articles' | 'landing'>('books')
   const [subscribers, setSubscribers] = useState<{ id: number; name: string; email: string; type: string; created_at: string }[]>([])
   const [articles, setArticles] = useState<{ id: number; tag: string; title: string; excerpt: string; content: string; published: boolean; created_at: string }[]>([])
   const [articleForm, setArticleForm] = useState({ tag: '', title: '', excerpt: '', content: '', published: true })
@@ -43,13 +43,162 @@ export default function AdminPage() {
   const [coverPreview, setCoverPreview] = useState('')
   const [buyLinks, setBuyLinks] = useState<BuyLink[]>([{ store: '', url: '' }])
 
+  // Landing CMS state
+  type CMS = Record<string, string>
+  const cmsDefaults: CMS = {
+    hero_title: 'Theogene Sibomana',
+    hero_subtitle: 'Ideas. Leadership. Impact.',
+    hero_description: 'Building ideas, developing people, and creating practical solutions for sustainable growth.',
+    hero_bg_image: '/city of kigali.jpg',
+    hero_profile_image: '/Theo profile image.png',
+    about_profile_image: '/Theo profile image - Copy.png',
+    about_title: 'ABOUT Theogene SIBOMANA',
+    about_text1: 'I am an entrepreneur, author and educator, passionate about empowering people, strengthening institutions and promoting wealth creation through knowledge.',
+    about_text2: 'Through Igeno Gate Rwanda and Wealth School Africa, I contribute to care & family wellbeing and wealth education — building a more educated, healthy and prosperous Africa.',
+    desc_heading: 'Discover the work and ideas shaping a prosperous Africa.',
+    desc_body: 'Building ideas, developing people, and creating practical solutions for sustainable growth. Through entrepreneurship, authorship and education, Theogene Sibomana empowers individuals and institutions across Africa to create lasting wealth and impact.',
+    quote_text1: '',
+    quote_text2: '',
+    books_heading: 'EXPLORE books & resources FROM THEOGENE SIBOMANA',
+    order_cta_heading: 'EXPLORE books and resources FROM THEOGENE SIBOMANA',
+    order_cta_body: 'All readers get exclusive access to Theogene Sibomana\'s wealth-building resources and community.',
+    steps_heading: '3 WAYS TO ENGAGE WITH Theogene SIBOMANA\'S WORK',
+    steps_label1: 'Read his books',
+    steps_label2: 'Join Wealth School Africa',
+    steps_label3: 'Partner with Igeno Gate Rwanda',
+    book_tour_heading: 'BOOKS & Publications BY THEOGENE',
+    book_tour_body: "Get your copy of Theogene Sibomana's books and start your journey toward wealth, leadership and impact. Register your interest now!",
+    newsletter_heading: "GET Theogene Sibomana's IDEAS & INSIGHTS",
+    newsletter_body: 'Monthly, Theogene shares practical insights on leadership, wealth creation and personal growth. Join the journey toward a more educated, healthy and prosperous Africa!',
+    footer_tagline: 'Ready to build ideas that create lasting impact?',
+    footer_cta: "Let's make it happen. Connect with me today!",
+    footer_email: 'hello@theogenesibo.com',
+    footer_website: 'theogenesibo.com',
+    footer_copyright: '© 2026 Theogene Sibomana. All rights reserved. | theogenesibo.com',
+    // About page
+    about_hero_title: 'Theogene Sibomana',
+    about_bio_image: '/Theo profile image.png',
+    about_bio_heading: 'Entrepreneur. Author. Educator.',
+    about_bio_p1: 'I am an entrepreneur, author and educator, passionate about empowering people, strengthening institutions and promoting wealth creation through knowledge.',
+    about_bio_p2: 'Through Igeno Gate Rwanda and Wealth School Africa, I contribute to care & family wellbeing and wealth education — building a more educated, healthy and prosperous Africa.',
+    about_bio_p3: 'My mission is simple: to build ideas, develop people, and create practical solutions for sustainable growth across the African continent.',
+    about_values_heading: 'What Drives Me',
+    about_value1_title: 'Ideas',
+    about_value1_desc: 'Every transformation begins with a bold idea. I believe in the power of knowledge to change lives.',
+    about_value2_title: 'Leadership',
+    about_value2_desc: 'Strong leaders build strong communities. I invest in developing leaders at every level.',
+    about_value3_title: 'Impact',
+    about_value3_desc: 'Sustainable growth requires practical action. I create solutions that make a real difference.',
+    // My Work page
+    mywork_hero_title: 'Initiatives & Impact',
+    mywork_intro: 'Through two flagship initiatives, I work to empower individuals, strengthen families and build wealth across Africa.',
+    mywork_org1_name: 'Igeno Gate Rwanda',
+    mywork_org1_tagline: 'Care. Train. Support.',
+    mywork_org1_desc: 'Igeno Gate Rwanda is dedicated to family wellbeing, care and community support. We work with families to strengthen their foundations — emotionally, physically and socially — so they can thrive together.',
+    mywork_org1_pillars: 'Family Care,Community Training,Wellbeing Support',
+    mywork_org1_image: '/Theo profile image.png',
+    mywork_org2_name: 'Wealth School Africa (WSA)',
+    mywork_org2_tagline: 'Learn. Grow. Prosper.',
+    mywork_org2_desc: 'Wealth School Africa equips individuals with the knowledge, tools and mindset to build lasting financial freedom. Through books, workshops and education programs, WSA is transforming how Africa thinks about wealth.',
+    mywork_org2_pillars: 'Financial Education,Wealth Building,Entrepreneurship',
+    mywork_org2_image: '/Books/book1.jpg',
+    // Contact page
+    contact_hero_title: "Let's Connect",
+    contact_heading: 'Get in Touch',
+    contact_intro: "Whether you have a speaking request, collaboration idea, book inquiry or just want to connect — I'd love to hear from you.",
+    contact_email: 'hello@theogenesibo.com',
+    contact_website: 'theogenesibo.com',
+    contact_location: 'Rwanda, Africa',
+  }
+  const [cmsData, setCmsData] = useState<CMS>(cmsDefaults)
+  const [cmsMsg, setCmsMsg] = useState('')
+  const [cmsLoading, setCmsLoading] = useState(false)
+  const [cmsImageUploading, setCmsImageUploading] = useState<string | null>(null)
+
+  // FAQ state
+  const [faqList, setFaqList] = useState<{ id: number; question: string; answer: string; sort_order: number }[]>([])
+  const [faqForm, setFaqForm] = useState({ question: '', answer: '', sort_order: 0 })
+  const [faqEditId, setFaqEditId] = useState<number | null>(null)
+  const [faqMsg, setFaqMsg] = useState('')
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user?.email === ADMIN_EMAIL) setAuthed(true)
     })
   }, [])
 
-  useEffect(() => { if (authed) { fetchBooks(); fetchSubscribers(); fetchArticles() } }, [authed])
+  useEffect(() => { if (authed) { fetchBooks(); fetchSubscribers(); fetchArticles(); fetchLanding(); fetchFaqs() } }, [authed])
+
+  async function fetchFaqs() {
+    const { data } = await supabase.from('faqs').select('*').order('sort_order')
+    if (data) setFaqList(data)
+  }
+
+  async function handleFaqSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    const payload = { question: faqForm.question, answer: faqForm.answer || null, sort_order: faqForm.sort_order }
+    if (faqEditId) {
+      await supabase.from('faqs').update(payload).eq('id', faqEditId)
+    } else {
+      await supabase.from('faqs').insert(payload)
+    }
+    setFaqForm({ question: '', answer: '', sort_order: 0 })
+    setFaqEditId(null)
+    setFaqMsg(faqEditId ? 'FAQ updated!' : 'FAQ added!')
+    setTimeout(() => setFaqMsg(''), 3000)
+    fetchFaqs()
+  }
+
+  async function deleteFaq(id: number) {
+    if (!confirm('Delete this FAQ?')) return
+    await supabase.from('faqs').delete().eq('id', id)
+    fetchFaqs()
+  }
+
+  async function fetchLanding() {
+    const { data } = await supabase.from('landing_content').select('key,value')
+    if (data?.length) {
+      setCmsData(prev => {
+        const map = { ...prev }
+        data.forEach(({ key, value }: { key: string; value: string }) => { map[key] = value })
+        return map
+      })
+    }
+  }
+
+  async function saveCmsField(key: string, value: string) {
+    const { error } = await supabase.from('landing_content').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+    return error
+  }
+
+  async function handleCmsSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setCmsLoading(true)
+    setCmsMsg('')
+    const entries = Object.entries(cmsData).filter(([, value]) => value !== undefined)
+    let hasError = false
+    for (const [key, value] of entries) {
+      const error = await saveCmsField(key, value)
+      if (error) { hasError = true; console.error('CMS save error:', key, error.message) }
+    }
+    setCmsMsg(hasError ? 'Some fields failed to save. Check console.' : 'All changes saved!')
+    setCmsLoading(false)
+    setTimeout(() => setCmsMsg(''), 4000)
+  }
+
+  async function handleCmsImageUpload(fieldKey: string, file: File) {
+    setCmsImageUploading(fieldKey)
+    const ext = file.name.split('.').pop()
+    const path = `landing/${fieldKey}-${Date.now()}.${ext}`
+    const { error } = await supabase.storage.from('book-covers').upload(path, file)
+    if (error) { setCmsMsg('Image upload failed: ' + error.message); setCmsImageUploading(null); return }
+    const { data: urlData } = supabase.storage.from('book-covers').getPublicUrl(path)
+    setCmsData(prev => ({ ...prev, [fieldKey]: urlData.publicUrl }))
+    await saveCmsField(fieldKey, urlData.publicUrl)
+    setCmsImageUploading(null)
+    setCmsMsg('Image uploaded!')
+    setTimeout(() => setCmsMsg(''), 3000)
+  }
 
   async function fetchBooks() {
     const { data } = await supabase.from('books').select('*').order('created_at', { ascending: false })
@@ -192,6 +341,7 @@ export default function AdminPage() {
           <button onClick={() => setTab('books')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'books' ? '#34d399' : '#374151', color: tab === 'books' ? '#000' : '#fff' }}>Books</button>
           <button onClick={() => setTab('articles')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'articles' ? '#34d399' : '#374151', color: tab === 'articles' ? '#000' : '#fff' }}>Articles</button>
           <button onClick={() => setTab('subscribers')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'subscribers' ? '#34d399' : '#374151', color: tab === 'subscribers' ? '#000' : '#fff' }}>Subscribers</button>
+          <button onClick={() => setTab('landing')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'landing' ? '#34d399' : '#374151', color: tab === 'landing' ? '#000' : '#fff' }}>Landing Page</button>
           <button onClick={async () => { await supabase.auth.signOut(); setAuthed(false) }} style={{ padding: '7px 14px', borderRadius: 6, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', background: '#ef4444', color: 'white', marginLeft: 8 }}>Logout</button>
         </div>
       </div>
@@ -395,6 +545,154 @@ export default function AdminPage() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+        {tab === 'landing' && (
+          <div style={{ background: 'white', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', padding: '32px' }}>
+            <h2 style={{ fontSize: 18, fontWeight: 900, marginBottom: 8, marginTop: 0 }}>Landing Page Content</h2>
+            <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 24 }}>Edit any text or image on the landing page. Changes go live immediately after saving.</p>
+            {cmsMsg && <p style={{ color: cmsMsg.includes('failed') ? '#dc2626' : '#16a34a', fontWeight: 700, fontSize: 13, marginBottom: 16 }}>{cmsMsg}</p>}
+            <form onSubmit={handleCmsSubmit}>
+              {([
+                { section: 'Hero', fields: [
+                  { key: 'hero_title', label: 'Hero Title', type: 'text' },
+                  { key: 'hero_subtitle', label: 'Hero Subtitle', type: 'text' },
+                  { key: 'hero_description', label: 'Hero Description', type: 'textarea' },
+                  { key: 'hero_bg_image', label: 'Hero Background Image', type: 'image' },
+                  { key: 'hero_profile_image', label: 'Hero Profile Photo', type: 'image' },
+                ]},
+                { section: 'Description', fields: [
+                  { key: 'desc_heading', label: 'Section Heading', type: 'text' },
+                  { key: 'desc_body', label: 'Section Body', type: 'textarea' },
+                ]},
+                { section: 'About', fields: [
+                  { key: 'about_title', label: 'About Title', type: 'text' },
+                  { key: 'about_text1', label: 'About Paragraph 1', type: 'textarea' },
+                  { key: 'about_text2', label: 'About Paragraph 2', type: 'textarea' },
+                  { key: 'about_profile_image', label: 'About Profile Photo', type: 'image' },
+                ]},
+                { section: 'Quote', fields: [
+                  { key: 'quote_text1', label: 'Quote Paragraph 1', type: 'textarea' },
+                  { key: 'quote_text2', label: 'Quote Paragraph 2', type: 'textarea' },
+                ]},
+                { section: 'Books', fields: [
+                  { key: 'books_heading', label: 'Books Slider Heading', type: 'text' },
+                  { key: 'order_cta_heading', label: 'Order CTA Heading', type: 'text' },
+                  { key: 'order_cta_body', label: 'Order CTA Body', type: 'textarea' },
+                  { key: 'book_tour_heading', label: 'Book Tour Heading', type: 'text' },
+                  { key: 'book_tour_body', label: 'Book Tour Body', type: 'textarea' },
+                ]},
+                { section: '3 Steps', fields: [
+                  { key: 'steps_heading', label: 'Section Heading', type: 'text' },
+                  { key: 'steps_label1', label: 'Card 1 Label', type: 'text' },
+                  { key: 'steps_label2', label: 'Card 2 Label', type: 'text' },
+                  { key: 'steps_label3', label: 'Card 3 Label', type: 'text' },
+                ]},
+                { section: 'Newsletter', fields: [
+                  { key: 'newsletter_heading', label: 'Newsletter Heading', type: 'text' },
+                  { key: 'newsletter_body', label: 'Newsletter Body', type: 'textarea' },
+                ]},
+                { section: 'Footer', fields: [
+                  { key: 'footer_tagline', label: 'Footer Tagline', type: 'text' },
+                  { key: 'footer_cta', label: 'Footer CTA', type: 'text' },
+                  { key: 'footer_email', label: 'Email Address', type: 'text' },
+                  { key: 'footer_website', label: 'Website', type: 'text' },
+                  { key: 'footer_copyright', label: 'Copyright Text', type: 'text' },
+                ]},
+                { section: 'About Page', fields: [
+                  { key: 'about_hero_title', label: 'Hero Title', type: 'text' },
+                  { key: 'about_bio_image', label: 'Bio Photo', type: 'image' },
+                  { key: 'about_bio_heading', label: 'Bio Heading', type: 'text' },
+                  { key: 'about_bio_p1', label: 'Bio Paragraph 1', type: 'textarea' },
+                  { key: 'about_bio_p2', label: 'Bio Paragraph 2', type: 'textarea' },
+                  { key: 'about_bio_p3', label: 'Bio Paragraph 3', type: 'textarea' },
+                  { key: 'about_values_heading', label: 'Values Section Heading', type: 'text' },
+                  { key: 'about_value1_title', label: 'Value 1 Title', type: 'text' },
+                  { key: 'about_value1_desc', label: 'Value 1 Description', type: 'textarea' },
+                  { key: 'about_value2_title', label: 'Value 2 Title', type: 'text' },
+                  { key: 'about_value2_desc', label: 'Value 2 Description', type: 'textarea' },
+                  { key: 'about_value3_title', label: 'Value 3 Title', type: 'text' },
+                  { key: 'about_value3_desc', label: 'Value 3 Description', type: 'textarea' },
+                ]},
+                { section: 'My Work Page', fields: [
+                  { key: 'mywork_hero_title', label: 'Hero Title', type: 'text' },
+                  { key: 'mywork_intro', label: 'Intro Text', type: 'textarea' },
+                  { key: 'mywork_org1_name', label: 'Initiative 1 Name', type: 'text' },
+                  { key: 'mywork_org1_tagline', label: 'Initiative 1 Tagline', type: 'text' },
+                  { key: 'mywork_org1_desc', label: 'Initiative 1 Description', type: 'textarea' },
+                  { key: 'mywork_org1_pillars', label: 'Initiative 1 Pillars (comma separated)', type: 'text' },
+                  { key: 'mywork_org1_image', label: 'Initiative 1 Image', type: 'image' },
+                  { key: 'mywork_org2_name', label: 'Initiative 2 Name', type: 'text' },
+                  { key: 'mywork_org2_tagline', label: 'Initiative 2 Tagline', type: 'text' },
+                  { key: 'mywork_org2_desc', label: 'Initiative 2 Description', type: 'textarea' },
+                  { key: 'mywork_org2_pillars', label: 'Initiative 2 Pillars (comma separated)', type: 'text' },
+                  { key: 'mywork_org2_image', label: 'Initiative 2 Image', type: 'image' },
+                ]},
+                { section: 'Contact Page', fields: [
+                  { key: 'contact_hero_title', label: 'Hero Title', type: 'text' },
+                  { key: 'contact_heading', label: 'Section Heading', type: 'text' },
+                  { key: 'contact_intro', label: 'Intro Text', type: 'textarea' },
+                  { key: 'contact_email', label: 'Email', type: 'text' },
+                  { key: 'contact_website', label: 'Website', type: 'text' },
+                  { key: 'contact_location', label: 'Location', type: 'text' },
+                ]},
+              ] as { section: string; fields: { key: string; label: string; type: string }[] }[]).map(({ section, fields }) => (
+                <div key={section} style={{ marginBottom: 32 }}>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>{section}</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {fields.map(({ key, label, type }) => (
+                      <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{label}</label>
+                        {type === 'textarea' ? (
+                          <textarea rows={3} style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none', resize: 'vertical', fontFamily: 'Arial, sans-serif' }} value={cmsData[key] || ''} onChange={e => setCmsData(prev => ({ ...prev, [key]: e.target.value }))} />
+                        ) : type === 'image' ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            {cmsData[key] && <img src={cmsData[key]} alt={label} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 6, border: '1px solid #e5e7eb' }} />}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+                              <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) handleCmsImageUpload(key, f) }} style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '8px 14px', fontSize: 13, cursor: 'pointer' }} />
+                              <input placeholder="Or paste image URL" style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '9px 14px', fontSize: 13, outline: 'none' }} value={cmsData[key] || ''} onChange={e => setCmsData(prev => ({ ...prev, [key]: e.target.value }))} />
+                            </div>
+                            {cmsImageUploading === key && <span style={{ fontSize: 12, color: '#6b7280' }}>Uploading...</span>}
+                          </div>
+                        ) : (
+                          <input style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }} value={cmsData[key] || ''} onChange={e => setCmsData(prev => ({ ...prev, [key]: e.target.value }))} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <button type="submit" disabled={cmsLoading} style={{ background: '#34d399', color: '#000', fontWeight: 900, padding: '12px 32px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 14, opacity: cmsLoading ? 0.6 : 1 }}>
+                {cmsLoading ? 'Saving...' : 'Save All Changes'}
+              </button>
+            </form>
+
+            {/* FAQs Manager */}
+            <div style={{ marginTop: 48 }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>FAQs</h3>
+              {faqMsg && <p style={{ color: '#16a34a', fontWeight: 700, fontSize: 13, marginBottom: 12 }}>{faqMsg}</p>}
+              <form onSubmit={handleFaqSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+                <input placeholder="Question *" required value={faqForm.question} onChange={e => setFaqForm(f => ({ ...f, question: e.target.value }))} style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }} />
+                <textarea placeholder="Answer (leave blank to hide answer)" rows={3} value={faqForm.answer} onChange={e => setFaqForm(f => ({ ...f, answer: e.target.value }))} style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none', resize: 'vertical', fontFamily: 'Arial, sans-serif' }} />
+                <input type="number" placeholder="Sort order (e.g. 1, 2, 3)" value={faqForm.sort_order} onChange={e => setFaqForm(f => ({ ...f, sort_order: Number(e.target.value) }))} style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none', width: 200 }} />
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="submit" style={{ background: '#34d399', color: '#000', fontWeight: 900, padding: '10px 24px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13 }}>{faqEditId ? 'Update FAQ' : 'Add FAQ'}</button>
+                  {faqEditId && <button type="button" onClick={() => { setFaqEditId(null); setFaqForm({ question: '', answer: '', sort_order: 0 }) }} style={{ background: '#e5e7eb', color: '#374151', fontWeight: 700, padding: '10px 20px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13 }}>Cancel</button>}
+                </div>
+              </form>
+              {faqList.map(faq => (
+                <div key={faq.id} style={{ padding: '14px 0', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontWeight: 700, fontSize: 13, margin: '0 0 4px' }}>{faq.question}</p>
+                    {faq.answer && <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>{faq.answer.slice(0, 80)}{faq.answer.length > 80 ? '…' : ''}</p>}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                    <button onClick={() => { setFaqEditId(faq.id); setFaqForm({ question: faq.question, answer: faq.answer || '', sort_order: faq.sort_order }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ fontSize: 12, background: '#f3f4f6', padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 600 }}>Edit</button>
+                    <button onClick={() => deleteFaq(faq.id)} style={{ fontSize: 12, background: '#fef2f2', color: '#dc2626', padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 600 }}>Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
