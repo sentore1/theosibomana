@@ -32,7 +32,7 @@ export default function AdminPage() {
   const [editId, setEditId] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
   const [loading, setLoading] = useState(false)
-  const [tab, setTab] = useState<'books' | 'subscribers' | 'articles' | 'landing'>('books')
+  const [tab, setTab] = useState<'books' | 'subscribers' | 'articles' | 'landing' | 'footer'>('books')
   const [subscribers, setSubscribers] = useState<{ id: number; name: string; email: string; type: string; created_at: string }[]>([])
   const [articles, setArticles] = useState<{ id: number; tag: string; title: string; excerpt: string; content: string; published: boolean; created_at: string }[]>([])
   const [articleForm, setArticleForm] = useState({ tag: '', title: '', excerpt: '', content: '', published: true })
@@ -121,6 +121,46 @@ export default function AdminPage() {
   const [faqEditId, setFaqEditId] = useState<number | null>(null)
   const [faqMsg, setFaqMsg] = useState('')
 
+  // Footer Settings state
+  type FooterSettings = {
+    tagline_line1: string
+    tagline_line2: string
+    cta_line1: string
+    cta_line2: string
+    section_title: string
+    website: string
+    email: string
+    role_line1: string
+    role_line2: string
+    linkedin_url: string
+    facebook_url: string
+    instagram_url: string
+    twitter_url: string
+    youtube_url: string
+    tiktok_url: string
+    copyright_text: string
+  }
+  const [footerSettings, setFooterSettings] = useState<FooterSettings>({
+    tagline_line1: '',
+    tagline_line2: '',
+    cta_line1: '',
+    cta_line2: '',
+    section_title: '',
+    website: '',
+    email: '',
+    role_line1: '',
+    role_line2: '',
+    linkedin_url: '',
+    facebook_url: '',
+    instagram_url: '',
+    twitter_url: '',
+    youtube_url: '',
+    tiktok_url: '',
+    copyright_text: '',
+  })
+  const [footerMsg, setFooterMsg] = useState('')
+  const [footerLoading, setFooterLoading] = useState(false)
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user?.email === ADMIN_EMAIL) setAuthed(true)
@@ -131,11 +171,31 @@ export default function AdminPage() {
     return () => subscription.unsubscribe()
   }, [])
 
-  useEffect(() => { if (authed) { fetchBooks(); fetchSubscribers(); fetchArticles(); fetchLanding(); fetchFaqs() } }, [authed])
+  useEffect(() => { if (authed) { fetchBooks(); fetchSubscribers(); fetchArticles(); fetchLanding(); fetchFaqs(); fetchFooterSettings() } }, [authed])
 
   async function fetchFaqs() {
     const { data } = await supabase.from('faqs').select('*').order('sort_order')
     if (data) setFaqList(data)
+  }
+
+  async function fetchFooterSettings() {
+    const { data } = await supabase.from('footer_settings').select('*').eq('id', 1).single()
+    if (data) setFooterSettings(data)
+  }
+
+  async function handleFooterSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setFooterLoading(true)
+    setFooterMsg('')
+    const { error } = await supabase.from('footer_settings').update(footerSettings).eq('id', 1)
+    if (error) {
+      setFooterMsg('Error saving footer settings.')
+      console.error(error)
+    } else {
+      setFooterMsg('Footer settings saved!')
+    }
+    setFooterLoading(false)
+    setTimeout(() => setFooterMsg(''), 4000)
   }
 
   async function handleFaqSubmit(e: React.FormEvent) {
@@ -346,6 +406,7 @@ export default function AdminPage() {
           <button onClick={() => setTab('articles')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'articles' ? '#34d399' : '#374151', color: tab === 'articles' ? '#000' : '#fff' }}>Articles</button>
           <button onClick={() => setTab('subscribers')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'subscribers' ? '#34d399' : '#374151', color: tab === 'subscribers' ? '#000' : '#fff' }}>Subscribers</button>
           <button onClick={() => setTab('landing')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'landing' ? '#34d399' : '#374151', color: tab === 'landing' ? '#000' : '#fff' }}>Landing Page</button>
+          <button onClick={() => setTab('footer')} style={{ padding: '7px 18px', borderRadius: 6, fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === 'footer' ? '#34d399' : '#374151', color: tab === 'footer' ? '#000' : '#fff' }}>Footer</button>
           <button onClick={async () => { await supabase.auth.signOut(); setAuthed(false) }} style={{ padding: '7px 14px', borderRadius: 6, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', background: '#ef4444', color: 'white', marginLeft: 8 }}>Logout</button>
         </div>
       </div>
@@ -697,6 +758,84 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+        {tab === 'footer' && (
+          <div style={{ background: 'white', borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', padding: '32px' }}>
+            <h2 style={{ fontSize: 18, fontWeight: 900, marginBottom: 8, marginTop: 0 }}>Footer Settings</h2>
+            <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 28 }}>Edit the footer content that appears on every page of the site. Changes go live immediately after saving.</p>
+            {footerMsg && <p style={{ color: footerMsg.includes('Error') ? '#dc2626' : '#16a34a', fontWeight: 700, fontSize: 13, marginBottom: 16 }}>{footerMsg}</p>}
+            <form onSubmit={handleFooterSubmit}>
+
+              {/* Column 1 — Tagline */}
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase' as const, letterSpacing: '0.12em', marginBottom: 14, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>Tagline Column</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+                {[
+                  { key: 'tagline_line1' as const, label: 'Tagline Line 1' },
+                  { key: 'tagline_line2' as const, label: 'Tagline Line 2' },
+                  { key: 'cta_line1' as const, label: 'CTA Line 1 (e.g. "Let\'s make it happen.")' },
+                  { key: 'cta_line2' as const, label: 'CTA Line 2 (e.g. "Connect with me today!")' },
+                ].map(({ key, label }) => (
+                  <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' as const, letterSpacing: '0.1em' }}>{label}</label>
+                    <input style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }} value={footerSettings[key]} onChange={e => setFooterSettings(prev => ({ ...prev, [key]: e.target.value }))} />
+                  </div>
+                ))}
+              </div>
+
+              {/* Column 2 — Contact */}
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase' as const, letterSpacing: '0.12em', marginBottom: 14, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>Contact Column</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+                {[
+                  { key: 'section_title' as const, label: 'Section Label (e.g. "Let\'s Talk")' },
+                  { key: 'website' as const, label: 'Website' },
+                  { key: 'email' as const, label: 'Email Address' },
+                  { key: 'role_line1' as const, label: 'Role Line 1' },
+                  { key: 'role_line2' as const, label: 'Role Line 2 (e.g. "(Based in Rwanda)")' },
+                ].map(({ key, label }) => (
+                  <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' as const, letterSpacing: '0.1em' }}>{label}</label>
+                    <input style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }} value={footerSettings[key]} onChange={e => setFooterSettings(prev => ({ ...prev, [key]: e.target.value }))} />
+                  </div>
+                ))}
+              </div>
+
+              {/* Social Links */}
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase' as const, letterSpacing: '0.12em', marginBottom: 14, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>Social Media Links</h3>
+              <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 16 }}>Leave a URL blank to hide that icon in the footer.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
+                {[
+                  { key: 'linkedin_url' as const, label: 'LinkedIn URL', icon: '🔗' },
+                  { key: 'facebook_url' as const, label: 'Facebook URL', icon: '📘' },
+                  { key: 'instagram_url' as const, label: 'Instagram URL', icon: '📸' },
+                  { key: 'twitter_url' as const, label: 'X (Twitter) URL', icon: '🐦' },
+                  { key: 'youtube_url' as const, label: 'YouTube URL', icon: '▶️' },
+                  { key: 'tiktok_url' as const, label: 'TikTok URL', icon: '🎵' },
+                ].map(({ key, label, icon }) => (
+                  <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' as const, letterSpacing: '0.1em' }}>{icon} {label}</label>
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }}
+                      value={footerSettings[key]}
+                      onChange={e => setFooterSettings(prev => ({ ...prev, [key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom Bar */}
+              <h3 style={{ fontSize: 12, fontWeight: 700, color: '#4b5320', textTransform: 'uppercase' as const, letterSpacing: '0.12em', marginBottom: 14, paddingBottom: 8, borderBottom: '2px solid #f0f4f0' }}>Bottom Bar</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 32 }}>
+                <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' as const, letterSpacing: '0.1em' }}>Copyright Text</label>
+                <input style={{ border: '1px solid #d1d5db', borderRadius: 8, padding: '10px 14px', fontSize: 14, outline: 'none' }} value={footerSettings.copyright_text} onChange={e => setFooterSettings(prev => ({ ...prev, copyright_text: e.target.value }))} />
+              </div>
+
+              <button type="submit" disabled={footerLoading} style={{ background: '#34d399', color: '#000', fontWeight: 900, padding: '12px 32px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 14, opacity: footerLoading ? 0.6 : 1 }}>
+                {footerLoading ? 'Saving...' : 'Save Footer Settings'}
+              </button>
+            </form>
           </div>
         )}
       </div>
